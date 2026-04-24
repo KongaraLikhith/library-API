@@ -3,6 +3,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine,AsyncSession
 from sqlalchemy.orm import sessionmaker,declarative_base
 from models.database import * 
+from models.pydantic_models import *
 
 app = FastAPI(
     title="Library Management API",
@@ -44,3 +45,25 @@ async def db_info(db: AsyncSession = Depends(get_db)):
         return {"database": res["database"], "user": res["user"], "postgres_version": res["postgres_version"], "active_connections": res["active_connections"]}
     except Exception as e:
         return {"status": "error", "message": str(e)}
+    
+    
+@app.post("/books", description="Create a new book entry in the library", response_model=Book_Response,status_code=201)
+async def create_book(book: Book_Create, db: AsyncSession = Depends(get_db)):
+    try:
+        new_book = Book(
+            title=book.title,
+            subtitle=book.subtitle,
+            author=book.author,
+            publisher=book.publisher,
+            published_date=book.published_date,
+            genre=book.genre,
+            pages=book.pages,
+            price=book.price
+        )
+        db.add(new_book)
+        await db.commit()
+        await db.refresh(new_book)
+        return new_book
+    except Exception as e:
+        await db.rollback()
+        return {"status": "error", "message": str(e)}   

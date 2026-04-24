@@ -1,8 +1,8 @@
-"""create_books_table
+"""create_books_table_fresh
 
-Revision ID: d2b647561d23
+Revision ID: f34753ce7f91
 Revises: 
-Create Date: 2026-04-23 23:40:30.223686
+Create Date: 2026-04-24 18:04:50.879332
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
-revision: str = 'd2b647561d23'
+revision: str = 'f34753ce7f91'
 down_revision: Union[str, Sequence[str], None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -28,8 +28,8 @@ def upgrade() -> None:
     sa.Column('author', sa.String(length=255), nullable=False),
     sa.Column('publisher', postgresql.JSONB(astext_type=sa.Text()), nullable=False),
     sa.Column('published_date', sa.Date(), nullable=False),
-    sa.Column('genre', postgresql.ENUM('fiction', 'nonfiction', 'science', 'history', 'fantasy', 'biography', 'mystery', 'romance', name='book_genre'), nullable=False),
-    sa.Column('status', postgresql.ENUM('available', 'borrowed', 'reserved', 'lost', 'maintenance', name='book_status'), nullable=False),
+    sa.Column('genre', postgresql.ENUM('FICTION', 'NON_FICTION', 'SCIENCE', 'HISTORY', 'FANTASY', 'BIOGRAPHY', 'MYSTERY', 'ROMANCE', name='book_genre'), nullable=False),
+    sa.Column('status', postgresql.ENUM('AVAILABLE', 'BORROWED', 'RESERVED', 'LOST', 'MAINTENANCE', name='book_status'), nullable=False),
     sa.Column('created_at', sa.DateTime(), nullable=False),
     sa.Column('updated_at', sa.DateTime(), nullable=False),
     sa.Column('pages', sa.Integer(), nullable=False),

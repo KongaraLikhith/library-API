@@ -1,5 +1,5 @@
-from fastapi import FastAPI,Depends
-from sqlalchemy import text
+from fastapi import FastAPI,Depends,Path,Query,Body,HTTPException
+from sqlalchemy import text,select
 from sqlalchemy.ext.asyncio import create_async_engine,AsyncSession
 from sqlalchemy.orm import sessionmaker,declarative_base
 from models.database import * 
@@ -67,3 +67,27 @@ async def create_book(book: Book_Create, db: AsyncSession = Depends(get_db)):
     except Exception as e:
         await db.rollback()
         return {"status": "error", "message": str(e)}   
+    
+@app.get("/books/{book_id}", description="Get details of a specific book by its ID", response_model=Book_Response)
+async def get_book(book_id: UUID =Path(description="ID of the Book") , db: AsyncSession = Depends(get_db)):
+    result = await db.get(Book, book_id)
+    if not result:
+        raise HTTPException(status_code=404, detail="Book not found")
+    return result
+
+@app.get("/books", description="Get a list of all books in the library", response_model=list[Book_Response])
+async def list_books(
+    genre: Optional[BookGenre] = Query(None, description="Filter by genre"),
+    status: Optional[BookStatus] = Query(None, description="Filter by status"),
+    skip: int = Query(0, ge=0, description="Books to skip"),
+    limit: int = Query(10, ge=1, le=100, description="Books per page"),db: AsyncSession = Depends(get_db)):
+    try:
+        query = select(Book)
+        if genre:
+            query = query.where(Book.genre == genre)
+        if status:
+            query = query.where(Book.status == status)
+        result = await db.execute(query.offset(skip).limit(limit))
+        return result.scalars().all()
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
